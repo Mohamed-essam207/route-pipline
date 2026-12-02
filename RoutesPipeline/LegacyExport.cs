@@ -16,6 +16,10 @@ public static class LegacyExport
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,      // keep Arabic readable
     };
 
+    // The backend splits full_route on every '-', so a hyphen inside a stop name ("Al-Azhar") would create an extra stop.
+    static string StopText(string name) =>
+        System.Text.RegularExpressions.Regex.Replace(name.Replace('-', ' ').Replace('\u2013', ' '), @"\s+", " ").Trim();
+
     /// <summary>Returns the JSON text for one language ("ar" or "en").</summary>
     public static string ToJson(IEnumerable<PublishedLine> lines, string lang)
     {
@@ -29,7 +33,7 @@ public static class LegacyExport
                 ["line_number"] = l.Number,
                 ["start_point"] = ar ? l.FromAr : l.FromEn,
                 ["end_point"] = ar ? l.ToAr : l.ToEn,
-                ["full_route"] = string.Join(" - ", l.Stops.Select(s => ar ? s.Ar : s.En)),
+                ["full_route"] = string.Join(" - ", l.Stops.Select(s => StopText(ar ? s.Ar : s.En))),
                 ["operator"] = type,
                 ["metro_stations"] = new List<string>(),     // not in our Excel file
             };
