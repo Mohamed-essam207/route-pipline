@@ -66,8 +66,8 @@ if (args.Contains("--legacy"))
         Console.WriteLine($"Legacy files contain only the new lines: {legacyLines.Count} (lines already in {since}: {oldIds.Count}).");
     }
     Directory.CreateDirectory(Path.Combine(outDir, "legacy"));
-    WriteLegacy(Path.Combine(outDir, "legacy", "routes_ar.json"), "ar", legacyLines, jsonOptions);
-    WriteLegacy(Path.Combine(outDir, "legacy", "routes_en.json"), "en", legacyLines, jsonOptions);
+    File.WriteAllText(Path.Combine(outDir, "legacy", "routes_ar.json"), LegacyExport.ToJson(legacyLines, "ar"));
+    File.WriteAllText(Path.Combine(outDir, "legacy", "routes_en.json"), LegacyExport.ToJson(legacyLines, "en"));
     Console.WriteLine($"Legacy import files written to {Path.Combine(outDir, "legacy")}");
 }
 if (result.MissingTranslations.Count > 0)
@@ -122,26 +122,4 @@ static void WriteJson(string path, string lang, PipelineResult r, JsonSerializer
     }).ToList();
     var doc = new Dictionary<string, object?> { ["language"] = lang, ["version"] = r.Version, ["count"] = lines.Count, ["lines"] = lines };
     File.WriteAllText(path, JsonSerializer.Serialize(doc, options));
-}
-
-// Older format: a plain array, one object per line. metro_stations is always empty (not in our Excel file).
-static void WriteLegacy(string path, string lang, List<PublishedLine> lines, JsonSerializerOptions options)
-{
-    bool ar = lang == "ar";
-    var items = lines.Select(l =>
-    {
-        // Names stay exactly as in the Excel file (bus / minibus / city line), only translated for the English file.
-        var type = ar ? l.VehicleTypeAr : l.VehicleTypeEn;
-        return new Dictionary<string, object?>
-        {
-            ["transport_type"] = type,
-            ["line_number"] = l.Number,
-            ["start_point"] = ar ? l.FromAr : l.FromEn,
-            ["end_point"] = ar ? l.ToAr : l.ToEn,
-            ["full_route"] = string.Join(" - ", l.Stops.Select(s => ar ? s.Ar : s.En)),
-            ["operator"] = type,
-            ["metro_stations"] = new List<string>(),
-        };
-    }).ToList();
-    File.WriteAllText(path, JsonSerializer.Serialize(items, options));
 }
