@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RoutesPipeline.Cli/RoutesPipeline.Cli.csproj" />
+  <Project Path="RoutesPipeline/RoutesPipeline.csproj" />
+</Solution>

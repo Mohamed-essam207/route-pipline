@@ -1,0 +1,12 @@
+bin/
+obj/
+output/
+*_synced.xlsx
+last_routes_ar.json
+masr_bus_new.xlsx
+.vs/
+.vscode/
+*.user
+appsettings.*.json
+*.bak
+.env
